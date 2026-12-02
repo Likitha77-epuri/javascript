@@ -1,0 +1,155 @@
+import {Component} from 'react'
+
+import './index.css'
+
+class RegistrationForm extends Component {
+  state = {
+    firstName: '',
+    lastName: '',
+    firstNameError: false,
+    lastNameError: false,
+    isSubmitted: false,
+  }
+
+  onChangeFirstName = event => {
+    this.setState({
+      firstName: event.target.value,
+      firstNameError: false,
+    })
+  }
+
+  onChangeLastName = event => {
+    this.setState({
+      lastName: event.target.value,
+      lastNameError: false,
+    })
+  }
+
+  onBlurFirstName = () => {
+    const {firstName} = this.state
+    this.setState({firstNameError: firstName.trim() === ''})
+  }
+
+  onBlurLastName = () => {
+    const {lastName} = this.state
+    this.setState({lastNameError: lastName.trim() === ''})
+  }
+
+  onSubmitForm = event => {
+    event.preventDefault()
+
+    const {firstName, lastName} = this.state
+
+    const firstNameError = firstName.trim() === ''
+    const lastNameError = lastName.trim() === ''
+
+    if (firstNameError || lastNameError) {
+      this.setState({
+        firstNameError,
+        lastNameError,
+      })
+    } else {
+      this.setState({isSubmitted: true})
+    }
+  }
+
+  onClickSubmitAnotherResponse = () => {
+    this.setState({
+      firstName: '',
+      lastName: '',
+      firstNameError: false,
+      lastNameError: false,
+      isSubmitted: false,
+    })
+  }
+
+  renderSuccessView = () => (
+    <div className="success-container">
+      <img
+        src="https://assets.ccbp.in/frontend/react-js/success-icon-img.png"
+        alt="success"
+        className="success-image"
+      />
+      <p className="success-heading">Submitted Successfully</p>
+      <button
+        type="button"
+        className="submit-another-button"
+        onClick={this.onClickSubmitAnotherResponse}
+      >
+        Submit Another Response
+      </button>
+    </div>
+  )
+
+  renderRegistrationForm = () => {
+    const {firstName, lastName, firstNameError, lastNameError} = this.state
+
+    return (
+      <form className="registration-form" onSubmit={this.onSubmitForm}>
+        <h1 className="form-heading">Registration</h1>
+
+        <div className="input-container">
+          <label htmlFor="firstName" className="input-label">
+            FIRST NAME
+          </label>
+          <input
+            type="text"
+            id="firstName"
+            placeholder="First Name"
+            className={`input-field ${firstNameError ? 'error-input' : ''}`}
+            value={firstName}
+            onChange={this.onChangeFirstName}
+            onBlur={this.onBlurFirstName}
+          />
+          {firstNameError && <p className="error-message">Required</p>}
+        </div>
+
+        <div className="input-container">
+          <label htmlFor="lastName" className="input-label">
+            LAST NAME
+          </label>
+          <input
+            type="text"
+            id="lastName"
+            placeholder="Last Name"
+            className={`input-field ${lastNameError ? 'error-input' : ''}`}
+            value={lastName}
+            onChange={this.onChangeLastName}
+            onBlur={this.onBlurLastName}
+          />
+          {lastNameError && <p className="error-message">Required</p>}
+        </div>
+
+        <button type="submit" className="submit-button">
+          Submit
+        </button>
+      </form>
+    )
+  }
+
+  render() {
+    const {isSubmitted} = this.state
+
+    return (
+      <div className="registration-page">
+        <div className="registration-card">
+          <div className="form-section">
+            {isSubmitted
+              ? this.renderSuccessView()
+              : this.renderRegistrationForm()}
+          </div>
+
+          <div className="image-section">
+            <img
+              src="https://assets.ccbp.in/frontend/react-js/registration-form-img.png"
+              alt="website registration"
+              className="registration-image"
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
+}
+
+export default RegistrationForm
