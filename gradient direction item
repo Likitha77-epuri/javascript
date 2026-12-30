@@ -1,0 +1,25 @@
+import {DirectionButton, DirectionItem} from './styledComponents'
+
+const GradientDirectionItem = props => {
+  const {directionDetails, isActive, onChangeDirection} = props
+
+  const {value, displayText} = directionDetails
+
+  const onClickDirection = () => {
+    onChangeDirection(value)
+  }
+
+  return (
+    <DirectionItem>
+      <DirectionButton
+        type="button"
+        isActive={isActive}
+        onClick={onClickDirection}
+      >
+        {displayText}
+      </DirectionButton>
+    </DirectionItem>
+  )
+}
+
+export default GradientDirectionItem
