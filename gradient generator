@@ -1,0 +1,134 @@
+import {Component} from 'react'
+
+import GradientDirectionItem from '../GradientDirectionItem'
+
+import {
+  GradientGeneratorContainer,
+  Heading,
+  Description,
+  DirectionsList,
+  ColorPickersContainer,
+  ColorPickerContainer,
+  ColorInput,
+  ColorValue,
+  GenerateButton,
+} from './styledComponents'
+
+const gradientDirectionsList = [
+  {
+    directionId: 'TOP',
+    value: 'top',
+    displayText: 'Top',
+  },
+  {
+    directionId: 'BOTTOM',
+    value: 'bottom',
+    displayText: 'Bottom',
+  },
+  {
+    directionId: 'RIGHT',
+    value: 'right',
+    displayText: 'Right',
+  },
+  {
+    directionId: 'LEFT',
+    value: 'left',
+    displayText: 'Left',
+  },
+]
+
+class GradientGenerator extends Component {
+  state = {
+    activeDirection: 'top',
+    firstColor: '#8ae323',
+    secondColor: '#014f7b',
+    gradientDirection: 'top',
+    gradientColor1: '#8ae323',
+    gradientColor2: '#014f7b',
+  }
+
+  onChangeDirection = value => {
+    this.setState({activeDirection: value})
+  }
+
+  onChangeFirstColor = event => {
+    this.setState({firstColor: event.target.value})
+  }
+
+  onChangeSecondColor = event => {
+    this.setState({secondColor: event.target.value})
+  }
+
+  onGenerateGradient = () => {
+    const {activeDirection, firstColor, secondColor} = this.state
+
+    this.setState({
+      gradientDirection: activeDirection,
+      gradientColor1: firstColor,
+      gradientColor2: secondColor,
+    })
+  }
+
+  render() {
+    const {
+      activeDirection,
+      firstColor,
+      secondColor,
+      gradientDirection,
+      gradientColor1,
+      gradientColor2,
+    } = this.state
+
+    const gradientBackground = `linear-gradient(to ${gradientDirection}, ${gradientColor1}, ${gradientColor2})`
+
+    return (
+      <GradientGeneratorContainer
+        data-testid="gradientGenerator"
+        gradientBackground={gradientBackground}
+      >
+        <Heading>Generate a CSS Color Gradient</Heading>
+
+        <Description>Choose Direction</Description>
+
+        <DirectionsList>
+          {gradientDirectionsList.map(eachDirection => (
+            <GradientDirectionItem
+              key={eachDirection.directionId}
+              directionDetails={eachDirection}
+              isActive={activeDirection === eachDirection.value}
+              onChangeDirection={this.onChangeDirection}
+            />
+          ))}
+        </DirectionsList>
+
+        <Description>Pick the Colors</Description>
+
+        <ColorPickersContainer>
+          <ColorPickerContainer>
+            <ColorInput
+              type="color"
+              value={firstColor}
+              onChange={this.onChangeFirstColor}
+            />
+            <ColorValue>{firstColor}</ColorValue>
+          </ColorPickerContainer>
+
+          <ColorPickerContainer>
+            <ColorInput
+              type="color"
+              value={secondColor}
+              onChange={this.onChangeSecondColor}
+            />
+            <ColorValue>{secondColor}</ColorValue>
+          </ColorPickerContainer>
+        </ColorPickersContainer>
+
+        <GenerateButton type="button" onClick={this.onGenerateGradient}>
+          Generate
+        </GenerateButton>
+      </GradientGeneratorContainer>
+    )
+  }
+}
+
+export default GradientGenerator
