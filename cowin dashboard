@@ -1,0 +1,138 @@
+import {Component} from 'react'
+import Loader from 'react-loader-spinner'
+
+import VaccinationCoverage from '../VaccinationCoverage'
+import VaccinationByGender from '../VaccinationByGender'
+import VaccinationByAge from '../VaccinationByAge'
+
+import './index.css'
+
+const vaccinationDataApiUrl =
+  'https://apis.ccbp.in/covid-vaccination-data'
+
+const apiStatusConstants = {
+  initial: 'INITIAL',
+  success: 'SUCCESS',
+  failure: 'FAILURE',
+  inProgress: 'IN_PROGRESS',
+}
+
+class CowinDashboard extends Component {
+  state = {
+    vaccinationData: {},
+    apiStatus: apiStatusConstants.initial,
+  }
+
+  componentDidMount() {
+    this.getVaccinationData()
+  }
+
+  getVaccinationData = async () => {
+    this.setState({apiStatus: apiStatusConstants.inProgress})
+
+    try {
+      const response = await fetch(vaccinationDataApiUrl)
+
+      if (!response || response.ok === false) {
+        this.setState({apiStatus: apiStatusConstants.failure})
+        return
+      }
+
+      const data = await response.json()
+
+      const formattedData = {
+        last7DaysVaccination: data.last_7_days_vaccination.map(item => ({
+          vaccineDate: item.vaccine_date,
+          doseOne: item.dose_1,
+          doseTwo: item.dose_2,
+        })),
+        vaccinationByAge: data.vaccination_by_age,
+        vaccinationByGender: data.vaccination_by_gender,
+      }
+
+      this.setState({
+        vaccinationData: formattedData,
+        apiStatus: apiStatusConstants.success,
+      })
+    } catch (error) {
+      this.setState({apiStatus: apiStatusConstants.failure})
+    }
+  }
+
+  renderLoadingView = () => (
+    <div className="loader-container" data-testid="loader">
+      <Loader type="ThreeDots" color="#ffffff" height={80} width={80} />
+    </div>
+  )
+
+  renderFailureView = () => (
+    <div className="failure-view-container">
+      <img
+        src="https://assets.ccbp.in/frontend/react-js/api-failure-view.png"
+        alt="failure view"
+        className="failure-image"
+      />
+      <h1>Something went wrong. Please try again</h1>
+    </div>
+  )
+
+  renderSuccessView = () => {
+    const {vaccinationData} = this.state
+
+    return (
+      <div className="success-view-container">
+        <VaccinationCoverage
+          vaccinationCoverageDetails={
+            vaccinationData.last7DaysVaccination
+          }
+        />
+
+        <VaccinationByGender
+          vaccinationByGenderDetails={vaccinationData.vaccinationByGender}
+        />
+
+        <VaccinationByAge
+          vaccinationByAgeDetails={vaccinationData.vaccinationByAge}
+        />
+      </div>
+    )
+  }
+
+  renderDashboardView = () => {
+    const {apiStatus} = this.state
+
+    switch (apiStatus) {
+      case apiStatusConstants.inProgress:
+        return this.renderLoadingView()
+      case apiStatusConstants.success:
+        return this.renderSuccessView()
+      case apiStatusConstants.failure:
+        return this.renderFailureView()
+      default:
+        return null
+    }
+  }
+
+  render() {
+    return (
+      <div className="cowin-dashboard-container">
+        <nav className="navbar">
+          <img
+            src="https://assets.ccbp.in/frontend/react-js/cowin-logo.png"
+            alt="website logo"
+            className="website-logo"
+          />
+          <p className="website-name">Co-WIN</p>
+        </nav>
+
+        <h1 className="dashboard-heading">
+          CoWIN Vaccination in India
+        </h1>
+
+        {this.renderDashboardView()}
+      </div>
+    )
+  }
+}
+
+export default CowinDashboard
